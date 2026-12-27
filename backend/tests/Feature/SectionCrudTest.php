@@ -230,6 +230,10 @@ class SectionCrudTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['content.background_image' => __('validation.image_url')]);
 
+        $this->putJson($url, ['content' => ['title' => '배너', 'background_image' => 'http://example.com/a.jpg']])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['content.background_image' => __('validation.image_url')]);
+
         $this->putJson($url, ['content' => ['title' => '배너', 'button_link' => '#신청', 'background_image' => '/storage/a.jpg']])
             ->assertOk();
     }

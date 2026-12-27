@@ -303,4 +303,14 @@ class PublicPageTest extends TestCase
             ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     }
+
+    public function test_공개_페이지는_세션과_csrf_쿠키를_만들지_않는다(): void
+    {
+        $this->publishedPage(['slug' => 'event']);
+
+        $this->get('/p/event')
+            ->assertOk()
+            ->assertCookieMissing(config('session.cookie'))
+            ->assertCookieMissing('XSRF-TOKEN');
+    }
 }

@@ -9,8 +9,8 @@ namespace App\Builder;
  */
 class ViewHelper
 {
-    /** 이미지 주소: http(s) 또는 사이트 안 경로(/)만. //외부주소 와 따옴표·괄호·공백은 막아요. */
-    public const IMAGE_URL_PATTERN = '#^(https?://|/(?!/))[^"\'()\s<>]+$#i';
+    /** 이미지 주소: https 또는 사이트 안 경로(/)만. http(Mixed Content), //외부주소, 따옴표·괄호·공백은 막아요. */
+    public const IMAGE_URL_PATTERN = '#^(https://|/(?!/))[^"\'()\s<>]+$#i';
 
     /** 링크 주소: http(s), 사이트 안 경로(/, //외부주소 제외), 앵커(#), 전화(tel:), 메일(mailto:) */
     public const LINK_URL_PATTERN = '#^(https?://\S+|/(?!/)\S*|\#\S*|tel:[0-9+\-\s]+|mailto:\S+)$#iu';

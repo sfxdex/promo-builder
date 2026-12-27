@@ -61,4 +61,10 @@ class ViewHelperTest extends TestCase
         $this->assertSame('#123abc', ViewHelper::safeColor('#123abc', '#ffffff'));
         $this->assertSame('#ffffff', ViewHelper::safeColor('red;background:url(x)', '#ffffff'));
     }
+
+    public function test_이미지는_http_주소를_쓰지_않는다(): void
+    {
+        $this->assertSame('', ViewHelper::safeImageUrl('http://example.com/a.jpg'));
+        $this->assertSame('https://example.com/a.jpg', ViewHelper::safeImageUrl('https://example.com/a.jpg'));
+    }
 }

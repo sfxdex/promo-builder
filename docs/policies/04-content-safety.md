@@ -8,7 +8,7 @@
 | 종류 | 허용 | 막음 | 관리 위치 |
 |---|---|---|---|
 | 링크 (버튼, 유튜브) | `https://`, `http://`, `/`로 시작하는 경로, `#앵커`, `tel:`, `mailto:` | `//외부주소`, `javascript:`, `ftp:` 등 그 밖의 전부 | `ViewHelper::LINK_URL_PATTERN` |
-| 이미지 | `https://`, `http://`, `/`로 시작하는 경로 | `//외부주소`, 따옴표·괄호·공백이 들어간 주소 | `ViewHelper::IMAGE_URL_PATTERN` |
+| 이미지 | `https://`, `/`로 시작하는 경로 | `http://`(HTTPS 페이지에서 Mixed Content 경고), `//외부주소`, 따옴표·괄호·공백이 들어간 주소 | `ViewHelper::IMAGE_URL_PATTERN` |
 
 - 저장: 섹션 입력 항목 type 이 `url` 이면 `LinkUrl`, `image` 면 `ImageUrl` 규칙으로 검사합니다.
 - 출력: 링크는 `ViewHelper::link()`, 이미지는 모든 `<img src>`와 배경에 `ViewHelper::safeImageUrl()`, 섹션 배경색은 `ViewHelper::safeColor()`를 씁니다.
@@ -40,6 +40,12 @@
 ## 응답 보안 헤더
 
 - 모든 응답에 `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin` 을 붙입니다.
+  - Laravel 응답은 `SecurityHeaders` 미들웨어가, nginx 가 바로 내보내는 정적 파일(관리자 화면, `/storage`)은 `docker/nginx/static-headers.conf` 가 붙입니다.
+- HSTS 는 Cloudflare(SSL/TLS > Edge Certificates)에서 켭니다. 앱 쪽에서는 붙이지 않습니다.
+- 관리자 화면의 `index.html` 은 `Cache-Control: no-cache`, 빌드된 `/admin/assets/*` 는 `immutable` 로 내보냅니다. 배포 후 예전 `index.html` 이 없는 JS 파일을 찾지 않게 하기 위해서입니다.
+- nginx 리다이렉트는 상대 주소(`absolute_redirect off`)로 보냅니다. 컨테이너 nginx 는 HTTP 로 받기 때문에 절대 주소면 `http://` 로 내려가는 단계가 생깁니다.
+- 공개 페이지(`/p/*`)는 세션·CSRF 쿠키를 만들지 않습니다. 익명 방문마다 세션이 쌓이지 않고, 나중에 CDN 캐시를 켜도 쿠키가 캐시에 섞이지 않게 하기 위해서입니다. 신청·방문 API(`/api/public/*`)는 원래 CSRF 검사를 하지 않습니다.
+- CORS 는 같은 도메인(`APP_URL`)만 허용합니다. 관리자 화면과 공개 페이지가 모두 같은 도메인이라 다른 출처를 열 이유가 없습니다.
 - CSP 는 아직 넣지 않습니다. 글꼴 CDN, 유튜브 영상, 페이지 테마의 인라인 스타일을 모두 허용 목록으로 정리한 뒤에 넣습니다.
 
 ## 접속 IP

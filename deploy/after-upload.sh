@@ -60,6 +60,7 @@ $DC exec -T php php artisan migrate --force
 [ -L backend/public/storage ] || $DC exec -T php php artisan storage:link
 $DC exec -T php php artisan config:cache
 $DC exec -T php php artisan route:cache
-$DC restart php scheduler
+# nginx 설정(prod.conf)만 바뀌면 up -d 가 컨테이너를 다시 만들지 않아서 같이 재시작해요.
+$DC restart php scheduler nginx
 sleep 3
 curl -s -o /dev/null -w "앱 응답: %{http_code}\n" http://127.0.0.1:8080/admin/

@@ -10,7 +10,11 @@ use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\TrialController;
 use App\Http\Middleware\DisableInTrialMode;
 use App\Http\Middleware\EnsureTrialActive;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 // 로그인/로그아웃 (세션 쿠키 방식, Sanctum SPA 인증)
 Route::post('/auth/login', [AuthController::class, 'login'])->name('auth.login');
@@ -37,4 +41,7 @@ Route::post('/auth/trial/start', [TrialController::class, 'start'])->middleware(
 Route::get('/preview/pages/{page}', [PreviewController::class, 'show'])->middleware(['auth', EnsureTrialActive::class])->name('preview.show');
 
 // 공개 프로모션 페이지
-Route::get('/p/{slug}', [PublicPageController::class, 'show'])->name('public_pages.show');
+// 공개 페이지는 세션·CSRF 쿠키를 만들지 않아요. CSRF 미들웨어는 Laravel 13 에서 PreventRequestForgery 로 이름이 바뀌어 둘 다 빼요.
+Route::get('/p/{slug}', [PublicPageController::class, 'show'])
+    ->withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class, ValidateCsrfToken::class])
+    ->name('public_pages.show');
