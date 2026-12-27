@@ -49,7 +49,12 @@ $DC exec -T -u root php sh -c 'mkdir -p storage/app/public storage/framework/cac
 
 grep -q '^APP_KEY=base64' backend/.env || $DC exec -T php php artisan key:generate --force
 
-until $DC exec -T mysql mysqladmin ping -h localhost --silent >/dev/null 2>&1; do echo "MySQL 준비 기다리는 중..."; sleep 3; done
+# 첫 실행 때 MySQL 은 초기화용 임시 서버(네트워크 꺼짐)를 먼저 띄워서, TCP 로 붙는지까지 확인해요.
+tries=0
+until $DC exec -T mysql mysqladmin ping -h 127.0.0.1 --protocol=tcp --silent >/dev/null 2>&1; do
+  tries=$((tries + 1)); [ "$tries" -ge 60 ] && { echo "MySQL 이 3분 안에 준비되지 않았어요"; exit 1; }
+  echo "MySQL 준비 기다리는 중..."; sleep 3
+done
 
 $DC exec -T php php artisan migrate --force
 [ -L backend/public/storage ] || $DC exec -T php php artisan storage:link
