@@ -1,0 +1,105 @@
+/* 디자인 토큰. 색, 글자, 간격, 모서리, 그림자 값은 여기에만 적고 다른 곳은 var(--이름) 으로 써요. */
+:root {
+  /* ---------- 브랜드 (Primary) ---------- */
+  --color-primary-50: #eef1ff;
+  --color-primary-100: #dfe4ff;
+  --color-primary-200: #c2cbff;
+  --color-primary-500: #4f6bff;
+  --color-primary-600: #3b55f0;
+  --color-primary-700: #2e43c4;
+
+  /* ---------- 회색 (글자, 선, 배경) ---------- */
+  --color-gray-0: #ffffff;
+  --color-gray-25: #fafbfd;
+  --color-gray-50: #f4f6fa;
+  --color-gray-100: #eceff5;
+  --color-gray-200: #e1e5ee;
+  --color-gray-300: #cbd2df;
+  --color-gray-400: #98a1b3;
+  --color-gray-500: #697386;
+  --color-gray-700: #353f52;
+  --color-gray-900: #121826;
+
+  /* ---------- 상태 ---------- */
+  --color-success-50: #ebfaf2;
+  --color-success-500: #14b86a;
+  --color-success-700: #08784a;
+  --color-warning-50: #fff7e8;
+  --color-warning-500: #f59e0b;
+  --color-warning-700: #a35c05;
+  --color-danger-50: #fff0ef;
+  --color-danger-500: #ef4436;
+  --color-danger-700: #b42318;
+
+  /* ---------- 역할별 이름 (화면에서는 주로 이걸 써요) ---------- */
+  --bg-app: var(--color-gray-50);
+  --bg-surface: var(--color-gray-0);
+  --bg-subtle: var(--color-gray-25);
+  --bg-muted: var(--color-gray-100);
+  --bg-sidebar: var(--color-gray-0);
+  --bg-overlay: rgba(18, 24, 38, 0.45);
+
+  --text-strong: var(--color-gray-900);
+  --text-default: var(--color-gray-700);
+  --text-muted: var(--color-gray-500);
+  --text-subtle: var(--color-gray-400);
+  --text-on-primary: var(--color-gray-0);
+
+  --border-default: var(--color-gray-200);
+  --border-strong: var(--color-gray-300);
+
+  --chart-1: var(--color-primary-500);
+  --chart-2: var(--color-success-500);
+  --chart-grid: var(--color-gray-100);
+
+  /* ---------- 글자 ---------- */
+  --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  --font-mono: Menlo, Consolas, "Courier New", monospace; /* 인증 코드처럼 글자 하나하나가 중요한 곳 (l 과 I, 0 과 O 구분) */
+  --font-size-xs: 12px;   /* 보조 정보, 표 머리 */
+  --font-size-sm: 13px;   /* 라벨, 버튼(작은) */
+  --font-size-md: 14px;   /* 본문 기본 */
+  --font-size-lg: 16px;   /* 카드 제목 */
+  --font-size-xl: 20px;   /* 화면 제목 */
+  --font-size-2xl: 28px;  /* KPI 숫자 */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --line-height-tight: 1.3;
+  --line-height-base: 1.55;
+
+  /* ---------- 간격 (4px 단위) ---------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* ---------- 모서리 ---------- */
+  --radius-sm: 6px;   /* 배지 안쪽, 작은 버튼 */
+  --radius-md: 10px;  /* 버튼, 입력창 */
+  --radius-lg: 14px;  /* 카드 */
+  --radius-full: 999px;
+
+  /* ---------- 그림자 ---------- */
+  --shadow-sm: 0 1px 2px rgba(18, 24, 38, 0.05);
+  --shadow-md: 0 4px 16px rgba(18, 24, 38, 0.06);
+  --shadow-lg: 0 12px 32px rgba(18, 24, 38, 0.12);
+  --focus-ring: 0 0 0 3px rgba(79, 107, 255, 0.25);
+
+  /* ---------- 크기, 움직임 ---------- */
+  --sidebar-width: 240px;
+  --sidebar-width-collapsed: 72px;
+  --topbar-height: 64px;
+  --control-height: 38px;
+  --control-height-sm: 30px;
+  /* 셀렉트 화살표 (색: gray-500). 모든 셀렉트가 이 화살표 하나를 써요 */
+  --icon-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23697386' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --select-arrow-size: 16px;
+  --content-max-width: 1200px;
+  --transition-fast: 150ms ease;
+  --transition-slow: 200ms ease;
+}

@@ -1,0 +1,58 @@
+# main 에 push 하면 CI 에서 vendor·관리자 화면을 빌드해 서버로 보내고, 마이그레이션 후 php·scheduler 를 재시작해요.
+# 서버(1GB)에서는 빌드하지 않아요. 필요한 Secrets: SSH_HOST, SSH_USER, SSH_KEY, SSH_KNOWN_HOSTS
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency: deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: pdo_mysql, zip, intl, bcmath, gd, redis
+          tools: composer:v2
+
+      - name: Composer install
+        working-directory: backend
+        run: composer install --no-dev --optimize-autoloader --no-interaction --no-progress
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build admin
+        working-directory: frontend
+        run: npm ci && npm run build
+
+      - name: SSH setup
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+
+      # 서버에만 있는 .env 와 업로드·로그(storage)는 덮어쓰거나 지우지 않아요.
+      - name: Upload
+        run: |
+          rsync -az --delete \
+            --exclude '.git' --exclude '.github' --exclude '.claude' \
+            --exclude '.env' --exclude 'backend/.env' \
+            --exclude 'backend/storage' --exclude 'backend/bootstrap/cache' \
+            --exclude 'backend/public/storage' \
+            --exclude 'frontend/node_modules' --exclude '_to_delete' \
+            ./ ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:~/builder/
+
+      - name: Migrate and restart
+        run: |
+          ssh ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} 'cd ~/builder && sh deploy/after-upload.sh'

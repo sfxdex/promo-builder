@@ -1,0 +1,11 @@
+# 정적 분석 (Larastan = PHPStan 의 Laravel 확장)
+# 실행: make analyse   설치: make install-tools
+# 레벨 5: 없는 메서드/속성 호출, 잘못된 인자 타입, 반환 타입 불일치 같은 실수를 잡아요.
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 5
+    paths:
+        - app/
+        - routes/

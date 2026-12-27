@@ -1,0 +1,27 @@
+# 운영(1GB 서버)용 MySQL 설정. docker-compose.prod.yml 에서만 써요.
+# 기본값 그대로면 MySQL 혼자 400~500MB 를 써서, 작은 서비스에 맞게 줄였어요.
+[mysqld]
+character-set-server = utf8mb4
+collation-server = utf8mb4_unicode_ci
+skip-name-resolve
+
+# 쿼리 성능 통계 수집 끄기. 이것만으로 150~200MB 가 줄어요.
+performance_schema = OFF
+
+# 데이터·인덱스 캐시. 데이터가 작아서 128MB 면 충분해요.
+innodb_buffer_pool_size = 128M
+innodb_log_buffer_size = 8M
+innodb_redo_log_capacity = 64M
+
+# 연결 하나마다 메모리를 따로 잡아서, 연결 수와 연결별 버퍼를 같이 줄여요.
+max_connections = 30
+thread_cache_size = 4
+table_open_cache = 400
+table_definition_cache = 400
+tmp_table_size = 16M
+max_heap_table_size = 16M
+sort_buffer_size = 1M
+join_buffer_size = 1M
+read_buffer_size = 256K
+read_rnd_buffer_size = 512K
+key_buffer_size = 8M

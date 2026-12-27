@@ -1,0 +1,79 @@
+# 운영용 구성(1GB 서버). 앱은 127.0.0.1:8080 으로만 열고, 서버의 호스트 Nginx 가 HTTPS 를 받아 넘겨줘요. 실행: docker compose -f docker-compose.prod.yml up -d --build
+# 개발용과 달리 mailpit·node 없음, DB·Redis 포트 비공개, 컨테이너별 메모리 상한. vendor·frontend/dist 는 CI 에서 만들고, 서버에는 스왑 2GB 를 먼저 만들어요.
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./docker/nginx/prod.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./backend/public:/var/www/backend/public:ro
+      - ./backend/storage/app/public:/var/www/backend/storage/app/public:ro
+      - ./frontend/dist:/var/www/frontend/dist:ro
+    depends_on:
+      - php
+    mem_limit: 32m
+    logging: *logging
+
+  php:
+    build: ./docker/php
+    restart: unless-stopped
+    working_dir: /var/www/backend
+    volumes:
+      - ./backend:/var/www/backend
+      - ./docker/php/php-prod.ini:/usr/local/etc/php/conf.d/zz-prod.ini:ro
+      - ./docker/php/fpm-prod.conf:/usr/local/etc/php-fpm.d/zz-prod.conf:ro
+    depends_on:
+      - mysql
+      - redis
+    mem_limit: 256m
+    logging: *logging
+
+  # 예약 작업(체험판 삭제 등). 1분마다 artisan 을 따로 띄워서 그만큼 여유를 둬요.
+  scheduler:
+    build: ./docker/php
+    restart: unless-stopped
+    working_dir: /var/www/backend
+    volumes:
+      - ./backend:/var/www/backend
+      - ./docker/php/php-prod.ini:/usr/local/etc/php/conf.d/zz-prod.ini:ro
+    command: php artisan schedule:work
+    depends_on:
+      - mysql
+      - redis
+    mem_limit: 160m
+    logging: *logging
+
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-builder}
+      MYSQL_USER: ${MYSQL_USER:-builder}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?.env 에 MYSQL_PASSWORD 가 필요해요}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?.env 에 MYSQL_ROOT_PASSWORD 가 필요해요}
+      TZ: Asia/Seoul
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/mysql/low-memory.cnf:/etc/mysql/conf.d/low-memory.cnf:ro
+    mem_limit: 320m
+    logging: *logging
+
+  # 세션·캐시용. 64MB 를 넘으면 만료 시간이 있는 키(세션, 캐시)부터 지우고, 큐처럼 만료 없는 키는 지우지 않아요.
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --maxmemory 64mb --maxmemory-policy volatile-lru --save "" --appendonly no
+    mem_limit: 96m
+    logging: *logging
+
+volumes:
+  mysql-data:

@@ -1,0 +1,8 @@
+.env
+.DS_Store
+.idea
+.vscode
+.claude/settings.local.json
+_to_delete/
+.claude/loop/
+frontend/.routes.json
